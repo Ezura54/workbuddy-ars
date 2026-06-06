@@ -1,0 +1,84 @@
+{
+  "template": "sprint_contract",
+  "version": "1.0",
+  "purpose": "审稿人 Sprint Contract — 论文盲审阶段预承诺评分标准，禁止事后修改",
+  "panel_size": 5,
+  "reviewers": {
+    "eic": {
+      "role": "Editor-in-Chief",
+      "acceptance_dimensions": ["originality", "significance", "journal_fit", "readership_appeal"],
+      "failure_conditions": [
+        {"condition": "novelty below incremental contribution", "severity": "CRITICAL"},
+        {"condition": "readership mismatch (wrong audience)", "severity": "CRITICAL"},
+        {"condition": "significance below field threshold", "severity": "MAJOR"}
+      ],
+      "measurement_procedure": "Q1 journal benchmark comparison against top 3 journals in field",
+      "scoring_weights": {"originality": 0.5, "significance": 0.3, "journal_fit": 0.2}
+    },
+    "methodology_reviewer": {
+      "role": "Methodology Peer Reviewer",
+      "acceptance_dimensions": ["design_rigor", "statistical_validity", "reproducibility", "data_transparency"],
+      "failure_conditions": [
+        {"condition": "no power analysis for primary hypothesis", "severity": "CRITICAL"},
+        {"condition": "missing effect sizes for significant results", "severity": "MAJOR"},
+        {"condition": "no correction for multiple comparisons", "severity": "MAJOR"},
+        {"condition": "unclear sampling strategy", "severity": "MAJOR"},
+        {"condition": "no data/code availability statement", "severity": "MINOR"}
+      ],
+      "measurement_procedure": "APA 7.0 statistical reporting checklist + JARS standards",
+      "scoring_weights": {"design_rigor": 0.4, "statistical_validity": 0.4, "reproducibility": 0.2}
+    },
+    "domain_reviewer": {
+      "role": "Domain Expert Peer Reviewer",
+      "acceptance_dimensions": ["literature_coverage", "theoretical_framework", "domain_contribution", "argument_accuracy"],
+      "failure_conditions": [
+        {"condition": "missing 3+ key references in the field", "severity": "MAJOR"},
+        {"condition": "theoretical framework contradicts established consensus without justification", "severity": "MAJOR"},
+        {"condition": "claims not supported by cited evidence", "severity": "CRITICAL"}
+      ],
+      "measurement_procedure": "Literature coverage analysis + reference verification via S2/CrossRef/OpenAlex API",
+      "scoring_weights": {"literature_coverage": 0.3, "theoretical_framework": 0.3, "domain_contribution": 0.4}
+    },
+    "perspective_reviewer": {
+      "role": "Cross-Disciplinary Peer Reviewer",
+      "acceptance_dimensions": ["interdisciplinary_connections", "practical_impact", "policy_implications", "fundamental_assumptions"],
+      "failure_conditions": [
+        {"condition": "misses obvious cross-disciplinary connection", "severity": "MAJOR"},
+        {"condition": "practical claim without implementation pathway", "severity": "MAJOR"},
+        {"condition": "ignores ethical/societal implications", "severity": "MINOR"}
+      ],
+      "measurement_procedure": "Cross-field literature search + practical impact assessment",
+      "scoring_weights": {"interdisciplinary_connections": 0.3, "practical_impact": 0.4, "policy_implications": 0.3}
+    },
+    "devils_advocate": {
+      "role": "Devil's Advocate Reviewer",
+      "acceptance_dimensions": ["core_argument_strength", "logical_consistency", "alternative_explanations"],
+      "failure_conditions": [
+        {"condition": "core argument has unfalsifiable premise", "severity": "CRITICAL"},
+        {"condition": "confirmation bias detected (selective evidence)", "severity": "CRITICAL"},
+        {"condition": "alternative explanation not considered", "severity": "MAJOR"},
+        {"condition": "overgeneralization from limited sample", "severity": "MAJOR"},
+        {"condition": "stakeholder perspective omitted", "severity": "MINOR"}
+      ],
+      "measurement_procedure": "Systematic counter-argument generation + logical fallacy detection",
+      "scoring_weights": {"core_argument_strength": 0.5, "logical_consistency": 0.3, "alternative_explanations": 0.2},
+      "special_rules": {
+        "anti_sycophancy": "concession threshold ≥ 4/5 before yielding",
+        "critical_blocking": "any CRITICAL finding → decision cannot be Accept",
+        "attack_preservation": "critique intensity must be preserved through revision rounds"
+      }
+    }
+  },
+  "protocol": {
+    "phase1": "paper-content-blind — reviewers commit to this contract before seeing the paper",
+    "phase2": "paper-visible — reviewers evaluate using committed criteria only",
+    "amendment_forbidden": "post-hoc rubric changes are rejected by editorial synthesizer",
+    "data_delimiter": "<phase1_output> separates blind commitment from visible review"
+  },
+  "cross_reviewer_rules": {
+    "severity_precedence": ["CRITICAL", "MAJOR", "MINOR"],
+    "consensus_threshold": 3,
+    "conflict_resolution": "Editor-in-Chief arbitrates by severity precedence",
+    "score_aggregation": "median with outlier removal (>1.5 IQR)"
+  }
+}

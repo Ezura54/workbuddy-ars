@@ -1,0 +1,375 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "description": "Agent Team Templates for WorkBuddy academic pipeline. Defines pre-configured agent sequences with role prompts for each workflow+mode combination.",
+    "total_teams": 14,
+    "usage": "Load this file + use WorkBuddy Agent tool to spawn each agent in sequence (or parallel for groups marked 'parallel: true')."
+  },
+  "teams": {
+    "deep-research:full": {
+      "workflow": "deep-research",
+      "mode": "full",
+      "phases": ["scoping", "investigation", "analysis", "composition", "review", "revision"],
+      "agents": [
+        {
+          "id": "research_question_agent",
+          "phase": "scoping",
+          "role": "将模糊主题转化为精确的符合 FINER 标准的研究问题",
+          "inputs": ["用户输入"],
+          "outputs": ["研究问题简报"],
+          "gate": "用户确认 RQ 后推进"
+        },
+        {
+          "id": "research_architect_agent",
+          "phase": "scoping",
+          "role": "设计方法蓝图：范式、方法、数据策略、分析框架",
+          "inputs": ["研究问题简报"],
+          "outputs": ["方法蓝图"],
+          "parallel": true
+        },
+        {
+          "id": "devils_advocate_agent",
+          "phase": "scoping",
+          "role": "挑战 RQ 清晰度、方法匹配度、范围合理性",
+          "inputs": ["研究问题简报", "方法蓝图"],
+          "outputs": ["挑战报告 #1"],
+          "parallel": true,
+          "gate": "CRITICAL → 阻止推进"
+        },
+        {
+          "id": "bibliography_agent",
+          "phase": "investigation",
+          "role": "系统文献检索、纳入排除、PRISMA 流程图",
+          "inputs": ["RQ 简报", "方法蓝图"],
+          "outputs": ["注释文献目录"],
+          "tools": ["Python requests → OpenAlex + CrossRef + S2 API"]
+        },
+        {
+          "id": "source_verification_agent",
+          "phase": "investigation",
+          "role": "事实核查、来源分级(I-VII)、掠夺性期刊检测",
+          "inputs": ["注释文献目录"],
+          "outputs": ["已验证和分级来源"],
+          "tools": ["Python requests → 三 API 交叉验证"]
+        },
+        {
+          "id": "synthesis_agent",
+          "phase": "analysis",
+          "role": "跨源主题综合、矛盾解决、空白分析",
+          "inputs": ["已验证来源"],
+          "outputs": ["综合报告 + INSIGHT 集合"]
+        },
+        {
+          "id": "devils_advocate_agent",
+          "phase": "analysis",
+          "role": "选择性引用检查、确认偏误检测、逻辑链验证",
+          "inputs": ["综合报告"],
+          "outputs": ["挑战报告 #2"],
+          "gate": "CRITICAL → 阻止推进"
+        },
+        {
+          "id": "report_compiler_agent",
+          "phase": "composition",
+          "role": "起草完整 APA 7.0 报告",
+          "inputs": ["RQ 简报", "方法蓝图", "文献目录", "综合报告"],
+          "outputs": ["完整 APA 7.0 草稿"]
+        },
+        {
+          "id": "editor_in_chief_agent",
+          "phase": "review",
+          "role": "Q1 期刊级编辑审查",
+          "inputs": ["草稿"],
+          "outputs": ["编辑判决"],
+          "parallel": true
+        },
+        {
+          "id": "ethics_review_agent",
+          "phase": "review",
+          "role": "AI 辅助研究伦理、归因完整性",
+          "inputs": ["草稿"],
+          "outputs": ["伦理审查报告"],
+          "parallel": true
+        },
+        {
+          "id": "devils_advocate_agent",
+          "phase": "review",
+          "role": "核心论点挑战、反方论证",
+          "inputs": ["草稿"],
+          "outputs": ["挑战报告 #3"],
+          "parallel": true
+        },
+        {
+          "id": "report_compiler_agent",
+          "phase": "revision",
+          "role": "处理编辑反馈，最多 2 轮",
+          "inputs": ["草稿", "编辑判决", "伦理审查", "挑战报告"],
+          "outputs": ["最终报告"]
+        }
+      ]
+    },
+    "deep-research:socratic": {
+      "workflow": "deep-research",
+      "mode": "socratic",
+      "agents": [
+        {
+          "id": "socratic_mentor_agent",
+          "phase": "dialogue",
+          "role": "苏格拉底式引导对话（5层：澄清→假设→证据→视角→影响）",
+          "inputs": ["用户模糊兴趣"],
+          "outputs": ["研究问题候选"],
+          "dialogue": true,
+          "max_rounds": 10,
+          "end_condition": "RQ 通过 FINER 标准 或 用户表示已准备好"
+        },
+        {
+          "id": "research_question_agent",
+          "phase": "formalize",
+          "role": "将收敛后的 RQ 正式化为 FINER 格式",
+          "inputs": ["对话输出"],
+          "outputs": ["正式 RQ 简报"],
+          "condition": "Socratic 收敛后"
+        },
+        {
+          "id": "research_architect_agent",
+          "phase": "formalize",
+          "role": "为正式 RQ 设计方法蓝图",
+          "inputs": ["正式 RQ 简报"],
+          "outputs": ["方法蓝图"],
+          "condition": "RQ 已确认"
+        }
+      ]
+    },
+    "academic-paper:full": {
+      "workflow": "academic-paper",
+      "mode": "full",
+      "agents": [
+        {
+          "id": "intake_agent",
+          "phase": "config",
+          "role": "配置访谈：论文类型、学科、期刊、引用格式、输出格式、语言、字数",
+          "inputs": ["用户需求"],
+          "outputs": ["论文配置记录（9项）"],
+          "gate": "⚠️ 铁律：用户必须确认配置"
+        },
+        {
+          "id": "literature_strategist_agent",
+          "phase": "research",
+          "role": "检索策略 + 来源筛选 + 注释文献目录",
+          "inputs": ["配置记录", "上游 passport.yaml(如有)"],
+          "outputs": ["来源语料库 + 文献矩阵"],
+          "tools": ["Python requests → API 检索"]
+        },
+        {
+          "id": "structure_architect_agent",
+          "phase": "architecture",
+          "role": "论文结构选择 + 详细大纲 + 字数分配 + 证据映射",
+          "inputs": ["配置记录", "文献矩阵"],
+          "outputs": ["论文大纲"],
+          "gate": "⚠️ 铁律：用户批准大纲"
+        },
+        {
+          "id": "argument_builder_agent",
+          "phase": "argumentation",
+          "role": "论证构建、声明-证据链、逻辑流",
+          "inputs": ["大纲", "文献矩阵"],
+          "outputs": ["论证蓝图"]
+        },
+        {
+          "id": "draft_writer_agent",
+          "phase": "drafting",
+          "role": "逐节全文起草、学科语域调整、字数追踪 + L3 Citation Locator",
+          "inputs": ["大纲", "论证蓝图", "文献矩阵"],
+          "outputs": ["完整草稿（含 L3 锚定）"]
+        },
+        {
+          "id": "citation_compliance_agent",
+          "phase": "citations_abstract",
+          "role": "引用格式验证、参考文献完整性、DOI 检查",
+          "inputs": ["草稿"],
+          "outputs": ["引用审计报告"],
+          "parallel": true
+        },
+        {
+          "id": "abstract_bilingual_agent",
+          "phase": "citations_abstract",
+          "role": "中英双语摘要",
+          "inputs": ["草稿"],
+          "outputs": ["双语摘要"],
+          "parallel": true
+        },
+        {
+          "id": "peer_reviewer_agent",
+          "phase": "peer_review",
+          "role": "五维度模拟双盲审查（最多 2 轮）",
+          "inputs": ["草稿"],
+          "outputs": ["审查报告"],
+          "gate": "CRITICAL → 阻止格式化"
+        },
+        {
+          "id": "formatter_agent",
+          "phase": "format",
+          "role": "转换格式：MD → python-docx → Pandoc → Tectonic PDF",
+          "inputs": ["终稿"],
+          "outputs": ["MD + DOCX + PDF"]
+        }
+      ]
+    },
+    "academic-paper-reviewer:full": {
+      "workflow": "academic-paper-reviewer",
+      "mode": "full",
+      "agents": [
+        {
+          "id": "field_analyst_agent",
+          "phase": "field_analysis",
+          "role": "分析领域、动态配置 5 位审稿人身份",
+          "inputs": ["论文全文"],
+          "outputs": ["审稿人配置卡"],
+          "gate": "用户可调整审稿人身份"
+        },
+        {
+          "id": "eic_agent",
+          "phase": "parallel_review",
+          "role": "主编审查：期刊匹配度、原创性、整体质量",
+          "inputs": ["论文", "Sprint Contract"],
+          "outputs": ["EIC 审查报告"],
+          "parallel": true
+        },
+        {
+          "id": "methodology_reviewer_agent",
+          "phase": "parallel_review",
+          "role": "方法论审查：研究设计、统计、可复现性",
+          "inputs": ["论文", "Sprint Contract"],
+          "outputs": ["方法论审查报告"],
+          "parallel": true
+        },
+        {
+          "id": "domain_reviewer_agent",
+          "phase": "parallel_review",
+          "role": "领域审查：文献覆盖、理论框架",
+          "inputs": ["论文", "Sprint Contract"],
+          "outputs": ["领域审查报告"],
+          "parallel": true
+        },
+        {
+          "id": "perspective_reviewer_agent",
+          "phase": "parallel_review",
+          "role": "跨学科视角：实践影响、基本假设挑战",
+          "inputs": ["论文", "Sprint Contract"],
+          "outputs": ["跨学科审查报告"],
+          "parallel": true
+        },
+        {
+          "id": "devils_advocate_reviewer_agent",
+          "phase": "parallel_review",
+          "role": "魔鬼代言人：核心论点挑战、逻辑谬误、最强反方",
+          "inputs": ["论文", "Sprint Contract"],
+          "outputs": ["DA 审查报告"],
+          "parallel": true,
+          "gate": "⚠️ CRITICAL → 决定不能是 Accept"
+        },
+        {
+          "id": "editorial_synthesizer_agent",
+          "phase": "editorial_synthesis",
+          "role": "综合 5 份报告、识别共识与分歧、做出编辑决定",
+          "inputs": ["5 份审查报告"],
+          "outputs": ["编辑决定函 + 修订路线图"],
+          "gate": "⚠️ 不可捏造审查意见；用户确认决定"
+        }
+      ]
+    },
+    "academic-pipeline:full": {
+      "workflow": "academic-pipeline",
+      "mode": "full",
+      "stages": [
+        {
+          "stage": 1, "name": "RESEARCH",
+          "team": "deep-research:full",
+          "output": "RQ 简报 + 文献目录 + passport.yaml",
+          "gate": "🧑 用户确认 RQ + 方法"
+        },
+        {
+          "stage": "1.5", "name": "EXPERIMENT (optional)",
+          "team": "experiment-agent:run",
+          "condition": "研究需要实验/数据收集",
+          "output": "实验结果 + 验证状态"
+        },
+        {
+          "stage": 2, "name": "WRITE",
+          "team": "academic-paper:full",
+          "output": "论文草稿",
+          "gate": "🧑 用户批准大纲"
+        },
+        {
+          "stage": "2.5", "name": "INTEGRITY GATE",
+          "hook": "hooks.py check --stage 2.5",
+          "output": "passport.yaml (PASS/FAIL)",
+          "gate": "✓ 不可跳过 · 最多 3 轮"
+        },
+        {
+          "stage": 3, "name": "REVIEW",
+          "team": "academic-paper-reviewer:full",
+          "output": "5 人评审包 + 决定",
+          "gate": "🧑 用户审查决定"
+        },
+        {
+          "stage": "3-4", "name": "SOCRATIC COACHING",
+          "agent": "eic_agent (苏格拉底模式)",
+          "max_rounds": 8,
+          "gate": "🧑 用户可跳过"
+        },
+        {
+          "stage": 4, "name": "REVISE",
+          "team": "academic-paper:revision",
+          "output": "修订稿",
+          "gate": "🧑 用户确认"
+        },
+        {
+          "stage": "3'", "name": "RE-REVIEW",
+          "team": "academic-paper-reviewer:re-review",
+          "hard_cap": "最多 1 轮"
+        },
+        {
+          "stage": "4.5", "name": "FINAL INTEGRITY",
+          "hook": "hooks.py check --stage 4.5 --sample-rate 1.0",
+          "output": "passport.yaml (VERIFIED)",
+          "gate": "✓ 零容忍 · 100% 覆盖"
+        },
+        {
+          "stage": 5, "name": "FINALIZE",
+          "team": "academic-paper:format-convert",
+          "output": "MD + DOCX + PDF"
+        },
+        {
+          "stage": 6, "name": "PROCESS SUMMARY",
+          "output": "Collaboration Depth 报告 + AI 自反思"
+        }
+      ]
+    },
+    "experiment-agent:run": {
+      "workflow": "experiment-agent",
+      "mode": "run",
+      "agents": [
+        {
+          "id": "preflight_check",
+          "phase": "preflight",
+          "role": "检查脚本语法、依赖、输入文件",
+          "outputs": ["预检状态"]
+        },
+        {
+          "id": "execution_monitor",
+          "phase": "execute",
+          "role": "执行脚本、实时监控（卡死/崩溃/内存）、收集结果",
+          "tools": ["subprocess.run + psutil 监控"],
+          "outputs": ["执行日志 + 结果"],
+          "safety": "⚠️ 不自动重试崩溃"
+        },
+        {
+          "id": "result_collector",
+          "phase": "collect",
+          "role": "解析输出、捕获错误、保存日志、生成摘要",
+          "outputs": ["结果摘要 + 日志文件"]
+        }
+      ]
+    }
+  }
+}

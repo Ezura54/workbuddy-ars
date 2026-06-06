@@ -1,0 +1,89 @@
+% LaTeX Article Template — APA 7.0 with CJK support
+% Compile with: tectonic paper.tex
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ───
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[style=apa,backend=biber]{biblatex}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+
+% CJK Support (compile with tectonic/xelatex)
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+
+% ─── Page Setup ───
+\geometry{margin=1in}
+\doublespacing
+
+% ─── Title Page ───
+\title{ {{TITLE}} }
+\author{ {{AUTHORS}} }
+\date{ {{DATE}} }
+
+% ─── Bibliography ───
+\addbibresource{references.bib}
+
+\begin{document}
+
+\maketitle
+
+% ─── Abstract ───
+\begin{abstract}
+{{ABSTRACT}}
+\end{abstract}
+
+\newpage
+
+% ─── Introduction ───
+\section{Introduction}
+{{INTRODUCTION_CONTENT}}
+
+% ─── Method ───
+\section{Method}
+\subsection{Participants}
+{{PARTICIPANTS}}
+\subsection{Materials}
+{{MATERIALS}}
+\subsection{Procedure}
+{{PROCEDURE}}
+\subsection{Data Analysis}
+{{DATA_ANALYSIS}}
+
+% ─── Results ───
+\section{Results}
+{{RESULTS_CONTENT}}
+
+% ─── Discussion ───
+\section{Discussion}
+{{DISCUSSION_CONTENT}}
+
+% ─── Conclusion ───
+\section{Conclusion}
+{{CONCLUSION_CONTENT}}
+
+% ─── Declarations ───
+\section*{Declarations}
+\subsection*{Funding}
+{{FUNDING}}
+
+\subsection*{Conflict of Interest}
+{{COI}}
+
+\subsection*{Data Availability}
+{{DATA_AVAILABILITY}}
+
+\subsection*{Author Contributions}
+{{AUTHOR_CONTRIBUTIONS}}
+
+% ─── References ───
+\printbibliography
+
+\end{document}

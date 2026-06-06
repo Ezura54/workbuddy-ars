@@ -1,0 +1,88 @@
+{
+  "name": "academic-research-suite",
+  "version": "1.0.0",
+  "description": "Complete academic research AI collaboration suite — deep research, paper writing, peer review, experiment execution with 94% ARS parity",
+  "author": {
+    "name": "Ezura54",
+    "email": "ezura54@github"
+  },
+  "agents": [
+    "./agents/academic-research-suite-team-lead.md",
+    "./agents/researcher.md",
+    "./agents/writer.md",
+    "./agents/reviewer.md",
+    "./agents/experimenter.md"
+  ],
+  "expertType": "team",
+  "agentName": "academic-research-suite-team-lead",
+  "teamInfo": {
+    "leadAgent": "academic-research-suite-team-lead",
+    "memberAgents": ["researcher", "writer", "reviewer", "experimenter"]
+  },
+  "displayName": {
+    "en": "Academic Research Suite",
+    "zh": "学术研究套件"
+  },
+  "profession": {
+    "en": "Academic Research Suite",
+    "zh": "学术研究套件"
+  },
+  "displayDescription": {
+    "en": "End-to-end academic research assistant: literature search, paper writing, peer review, citation verification, experiment execution",
+    "zh": "端到端学术研究助手：含文献检索、论文写作、同行评审、引用验证、实验执行，覆盖94% ARS能力"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "告诉我你的研究方向或论文题目，我将协调团队完成全流程学术工作",
+    "en": "Tell me your research direction or paper topic — I'll coordinate the team for end-to-end academic work"
+  },
+  "plugin": "academic-research-suite",
+  "tags": [
+    { "en": "Academic Research", "zh": "学术研究" },
+    { "en": "Paper Writing", "zh": "论文写作" },
+    { "en": "Peer Review", "zh": "同行评审" }
+  ],
+  "quickPrompts": [
+    { "en": "Tell me your research direction or paper topic — I'll coordinate the team for end-to-end academic work", "zh": "告诉我你的研究方向或论文题目，我将协调团队完成全流程学术工作" },
+    { "en": "Help me research the impact of AI on higher education", "zh": "帮我研究AI对高等教育质量保障的影响" },
+    { "en": "Review this manuscript for a Q1 journal submission", "zh": "审查这篇论文是否适合投Q1期刊" }
+  ],
+  "members": [
+    {
+      "id": "academic-research-suite-team-lead",
+      "displayName": { "en": "Research Director", "zh": "学术研究总监" },
+      "profession": { "en": "Academic Research Director", "zh": "学术研究总监" },
+      "avatar": "avatars/academic-research-suite-team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "researcher",
+      "displayName": { "en": "Deep Researcher", "zh": "深度研究员" },
+      "profession": { "en": "Deep Research Specialist", "zh": "深度研究专家" },
+      "avatar": "avatars/researcher.png",
+      "role": "member"
+    },
+    {
+      "id": "writer",
+      "displayName": { "en": "Paper Writer", "zh": "论文写作家" },
+      "profession": { "en": "Paper Writing Specialist", "zh": "论文写作专家" },
+      "avatar": "avatars/writer.png",
+      "role": "member"
+    },
+    {
+      "id": "reviewer",
+      "displayName": { "en": "Paper Reviewer", "zh": "论文审稿人" },
+      "profession": { "en": "Peer Review Specialist", "zh": "同行评审专家" },
+      "avatar": "avatars/reviewer.png",
+      "role": "member"
+    },
+    {
+      "id": "experimenter",
+      "displayName": { "en": "Experiment Agent", "zh": "实验执行师" },
+      "profession": { "en": "Experiment Specialist", "zh": "实验执行专家" },
+      "avatar": "avatars/experimenter.png",
+      "role": "member"
+    }
+  ]
+}
