@@ -1,0 +1,279 @@
+# Route Rules — v3.0 路由规则配置（从 v2.0 planner.py 提取）
+#
+# 每条规则: 正则模式 → workflow + mode + confidence
+# 匹配优先级: 从上到下，先匹配先返回
+#
+# Last changed: 2026-06-22
+
+rules:
+
+  # ─── Codex-style Aliases（精确别名，最高优先级）───
+  - id: alias_ars_plan
+    workflow: academic-paper
+    mode: plan
+    confidence: high
+    patterns:
+      - \bars-plan\b
+
+  - id: alias_ars_outline
+    workflow: academic-paper
+    mode: outline-only
+    confidence: high
+    patterns:
+      - \bars-outline\b
+
+  - id: alias_ars_full
+    workflow: academic-pipeline
+    mode: full
+    confidence: high
+    patterns:
+      - \bars-full\b
+
+  - id: alias_ars_reviewer
+    workflow: academic-paper-reviewer
+    mode: full
+    confidence: high
+    patterns:
+      - \bars-reviewer\b
+
+  - id: alias_ars_lit_review
+    workflow: academic-paper
+    mode: lit-review
+    confidence: high
+    patterns:
+      - \bars-lit-review\b
+
+  - id: alias_ars_citation_check
+    workflow: academic-paper
+    mode: citation-check
+    confidence: high
+    patterns:
+      - \bars-citation-check\b
+
+  - id: alias_ars_format_convert
+    workflow: academic-paper
+    mode: format-convert
+    confidence: high
+    patterns:
+      - \bars-format-convert\b
+
+  - id: alias_ars_revision_coach
+    workflow: academic-paper
+    mode: revision-coach
+    confidence: high
+    patterns:
+      - \bars-revision-coach\b
+
+  - id: alias_ars_revision
+    workflow: academic-paper
+    mode: revision
+    confidence: high
+    patterns:
+      - \bars-revision\b
+
+  - id: alias_ars_abstract
+    workflow: academic-paper
+    mode: abstract-only
+    confidence: high
+    patterns:
+      - \bars-abstract\b
+
+  - id: alias_ars_disclosure
+    workflow: academic-paper
+    mode: disclosure
+    confidence: high
+    patterns:
+      - \bars-disclosure\b
+
+  # ─── Pipeline（完整流水线）───
+  - id: pipeline_complete
+    workflow: academic-pipeline
+    mode: full
+    confidence: high
+    patterns:
+      - (?:完整|全流程|端到端|从研究到论文|end.to.end|full.pipeline|一键研究)
+      - (?:帮我完成.*研究.*论文|开始研究并写论文|学术.*流水线)
+      - (?:research.*write.*review|do.*everything|整个.*流程)
+
+  # ─── Reviewer（审稿）───
+  # NOTE: Quick/Methodology must be BEFORE general "full" to avoid greedy match
+  - id: reviewer_quick
+    workflow: academic-paper-reviewer
+    mode: quick
+    confidence: medium
+    patterns:
+      - (?:快速审稿|quick.review|fast.review|快速评估.*论文)
+
+  - id: reviewer_re_review
+    workflow: academic-paper-reviewer
+    mode: re-review
+    confidence: high
+    patterns:
+      - (?:再审|重新审稿|verification.review|re.review|check.revision)
+
+  - id: reviewer_methodology
+    workflow: academic-paper-reviewer
+    mode: methodology-focus
+    confidence: medium
+    patterns:
+      - (?:方法.*审稿|methodology.*review|check.methodology|检查方法|检查.*方法论|方法论.*问题)
+      - (?:focus.*methodology|methodology.*focus|方法.*审查)
+
+  - id: reviewer_full
+    workflow: academic-paper-reviewer
+    mode: full
+    confidence: high
+    patterns:
+      - (?:审稿|审查|评审论文|同行评审|review.*paper|peer.review|manuscript.review)
+      - (?:审阅|模拟审稿|编辑审查|review.*this|critique|帮助.*评估|评价.*论文)
+
+  - id: reviewer_calibration
+    workflow: academic-paper-reviewer
+    mode: calibration
+    confidence: medium
+    patterns:
+      - (?:校准审稿|calibrat.*reviewer|measure.*accuracy)
+
+  # ─── Experiment Agent ───
+  - id: experiment_run
+    workflow: experiment-agent
+    mode: run
+    confidence: high
+    patterns:
+      - (?:运行实验|跑实验|执行.*脚本|run.experiment|execute.script|跑.*分析)
+      - (?:运行.*分析|运行.*py|运行.*R|python.*analysis|Rscript.*analysis)
+
+  - id: experiment_manage
+    workflow: experiment-agent
+    mode: manage
+    confidence: medium
+    patterns:
+      - (?:人类研究|问卷|IRB|伦理.*研究|human.study|participant)
+
+  - id: experiment_validate
+    workflow: experiment-agent
+    mode: validate
+    confidence: medium
+    patterns:
+      - (?:统计校验|验证结果|可复现|reproducib|statistical.check|verify.*result|检查.*结果.*可靠)
+
+  - id: experiment_plan
+    workflow: experiment-agent
+    mode: plan
+    confidence: medium
+    patterns:
+      - (?:设计.*实验|实验设计|design.*experiment|规划.*实验)
+
+  # ─── Deep Research — Socratic（不确定性输入）───
+  - id: deep_socratic
+    workflow: deep-research
+    mode: socratic
+    confidence: medium
+    patterns:
+      - (?:引导.研究|引导我|帮我厘清|帮我想想|不太确定|还不太清楚)
+      - (?:guide.my.research|help.me.think|not.sure|unclear|narrow)
+      - (?:感兴趣.*但|有兴趣.*但|想写.*但|want.to.write.*but)
+
+  # ─── Deep Research — Systematic Review ───
+  - id: deep_systematic
+    workflow: deep-research
+    mode: systematic-review
+    confidence: high
+    patterns:
+      - (?:系统综述|systematic.review|PRISMA|meta.analysis|元分析)
+
+  # ─── Deep Research — Fact Check ───
+  - id: deep_fact_check
+    workflow: deep-research
+    mode: fact-check
+    confidence: high
+    patterns:
+      - (?:事实核查|fact.check|核实|验证.*事实|check.*these.claim)
+
+  # ─── Deep Research — Quick ───
+  - id: deep_quick
+    workflow: deep-research
+    mode: quick
+    confidence: medium
+    patterns:
+      - (?:快速.*研究|快速简报|quick.brief|quick.research|快速.*了解)
+
+  # ─── Academic Paper — Plan ───
+  - id: paper_plan
+    workflow: academic-paper
+    mode: plan
+    confidence: medium
+    patterns:
+      - (?:帮我规划论文|引导我写|逐步写|guide.*paper|help.*plan.*paper|step.by.step)
+
+  # ─── Academic Paper — Outline ───
+  - id: paper_outline
+    workflow: academic-paper
+    mode: outline-only
+    confidence: medium
+    patterns:
+      - (?:论文大纲|paper.outline|outline.only|只需要.*大纲)
+
+  # ─── Academic Paper — Abstract ───
+  - id: paper_abstract
+    workflow: academic-paper
+    mode: abstract-only
+    confidence: high
+    patterns:
+      - (?:写摘要|abstract.only|bilingual.abstract|只需要.*摘要)
+
+  # ─── Academic Paper — Revision ───
+  - id: paper_revision
+    workflow: academic-paper
+    mode: revision
+    confidence: high
+    patterns:
+      - (?:修改论文|revise|revision|审稿意见.*修改|reviewer.comment.*revis)
+
+  # ─── Academic Paper — Revision Coach ───
+  - id: paper_revision_coach
+    workflow: academic-paper
+    mode: revision-coach
+    confidence: medium
+    patterns:
+      - (?:解析审稿意见|parse.review|revision.coach|revision.roadmap)
+
+  # ─── Academic Paper — Citation Check ───
+  - id: paper_citation_check
+    workflow: academic-paper
+    mode: citation-check
+    confidence: high
+    patterns:
+      - (?:检查引用|citation.check|check.citation|引用验证)
+
+  # ─── Academic Paper — Format Convert ───
+  - id: paper_format_convert
+    workflow: academic-paper
+    mode: format-convert
+    confidence: high
+    patterns:
+      - (?:转LaTeX|转换格式|format.convert|convert.*format|转.*PDF|转.*docx)
+
+  # ─── Academic Paper — Disclosure ───
+  - id: paper_disclosure
+    workflow: academic-paper
+    mode: disclosure
+    confidence: high
+    patterns:
+      - (?:AI.*声明|AI.disclosure|使用声明|AI.*use.*statement)
+
+  # ─── Default: Write Paper ───
+  - id: default_paper
+    workflow: academic-paper
+    mode: full
+    confidence: medium
+    patterns:
+      - (?:写.*论文|写一篇|write.*paper|draft.*paper|写.*文章|学术论文|paper.*writing)
+
+  # ─── Default: Deep Research ───
+  - id: default_research
+    workflow: deep-research
+    mode: full
+    confidence: low
+    patterns:
+      - (?:研究|research|文献综述|literature.review)

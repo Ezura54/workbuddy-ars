@@ -1,0 +1,578 @@
+# Agent Teams — v3.0 Agent 团队定义
+#
+# 定义了每个 workflow + mode 组合的 Agent 序列。
+# 从 v2.0 planner.py 的 WORKFLOWS 字典 + agent_teams.json 合并而来。
+#
+# Last changed: 2026-06-22
+
+teams:
+
+  # ═══════════════════════════════════════════
+  # Deep Research
+  # ═══════════════════════════════════════════
+  deep-research:full:
+    description: "完整学术深度研究 (9 agents)"
+    phases:
+      - id: scoping
+        name: "Scoping"
+        blocking: true
+        agents:
+          - id: research_question_agent
+            role: "将模糊主题转化为精确的符合 FINER 标准的研究问题"
+            inputs: ["user_input"]
+            outputs: ["research_question_brief"]
+            gate: "用户确认 RQ 后推进"
+          - id: research_architect_agent
+            role: "设计方法蓝图：范式、方法、数据策略、分析框架"
+            inputs: ["research_question_brief"]
+            outputs: ["methodology_blueprint"]
+            parallel: true
+          - id: devils_advocate_agent
+            role: "挑战 RQ 清晰度、方法匹配度、范围合理性"
+            inputs: ["research_question_brief", "methodology_blueprint"]
+            outputs: ["challenge_report_1"]
+            parallel: true
+            gate: "CRITICAL — 阻止推进"
+      - id: investigation
+        name: "Investigation"
+        agents:
+          - id: bibliography_agent
+            role: "系统文献检索、纳入排除、PRISMA 流程图"
+            inputs: ["research_question_brief", "methodology_blueprint"]
+            outputs: ["annotated_bibliography"]
+            tools: ["python:OpenAlex+CrossRef+S2"]
+          - id: source_verification_agent
+            role: "事实核查、来源分级(I-VII)、掠夺性期刊检测"
+            inputs: ["annotated_bibliography"]
+            outputs: ["verified_graded_sources"]
+            tools: ["python:triple_api_verification"]
+      - id: analysis
+        name: "Analysis"
+        agents:
+          - id: synthesis_agent
+            role: "跨源主题综合、矛盾解决、空白分析"
+            inputs: ["verified_sources"]
+            outputs: ["synthesis_report+insights"]
+          - id: devils_advocate_agent
+            role: "选择性引用检查、确认偏误检测、逻辑链验证"
+            inputs: ["synthesis_report"]
+            outputs: ["challenge_report_2"]
+            gate: "CRITICAL — 阻止推进"
+      - id: composition
+        name: "Composition"
+        agents:
+          - id: report_compiler_agent
+            role: "起草完整 APA 7.0 报告"
+            inputs: ["rq_brief", "blueprint", "bibliography", "synthesis"]
+            outputs: ["full_apa_draft"]
+      - id: review
+        name: "Review"
+        agents:
+          - id: editor_in_chief_agent
+            role: "Q1 期刊级编辑审查"
+            inputs: ["full_apa_draft"]
+            outputs: ["editorial_review"]
+            parallel: true
+          - id: ethics_review_agent
+            role: "伦理合规性审查"
+            inputs: ["full_apa_draft"]
+            outputs: ["ethics_report"]
+            parallel: true
+          - id: devils_advocate_agent
+            role: "最终魔鬼代言人挑战"
+            inputs: ["full_apa_draft", "editorial_review"]
+            outputs: ["final_challenge"]
+            parallel: true
+      - id: revision
+        name: "Revision"
+        agents:
+          - id: report_compiler_agent
+            role: "根据审查意见修订最终报告"
+            inputs: ["draft", "editorial_review", "ethics_report", "final_challenge"]
+            outputs: ["final_report"]
+
+  deep-research:socratic:
+    description: "苏格拉底式引导研究"
+    phases:
+      - id: scoping
+        name: "Scoping"
+        blocking: true
+        agents:
+          - id: socratic_mentor_agent
+            role: "通过辩证提问帮助用户厘清研究方向和问题"
+            inputs: ["user_input"]
+            outputs: ["clarified_direction"]
+          - id: research_question_agent
+            role: "将澄清后的方向转化为精确的研究问题"
+            inputs: ["clarified_direction"]
+            outputs: ["research_question_brief"]
+          - id: research_architect_agent
+            role: "设计初步方法蓝图"
+            inputs: ["research_question_brief"]
+            outputs: ["methodology_blueprint"]
+
+  deep-research:quick:
+    description: "快速研究简报"
+    phases:
+      - id: quick_research
+        name: "Quick Research"
+        agents:
+          - id: research_question_agent
+            role: "快速聚焦研究问题"
+            inputs: ["user_input"]
+            outputs: ["rq_brief"]
+          - id: bibliography_agent
+            role: "快速文献检索"
+            inputs: ["rq_brief"]
+            outputs: ["bibliography"]
+          - id: source_verification_agent
+            role: "快速来源验证"
+            inputs: ["bibliography"]
+            outputs: ["verified_sources"]
+          - id: report_compiler_agent
+            role: "快速简报撰写"
+            inputs: ["rq_brief", "verified_sources"]
+            outputs: ["quick_brief"]
+
+  deep-research:lit-review:
+    description: "文献综述"
+    phases:
+      - id: lit_review
+        name: "Literature Review"
+        agents:
+          - id: bibliography_agent
+            role: "系统文献检索"
+            inputs: ["user_input"]
+            outputs: ["bibliography"]
+          - id: source_verification_agent
+            role: "来源分级验证"
+            inputs: ["bibliography"]
+            outputs: ["verified_sources"]
+          - id: synthesis_agent
+            role: "跨源主题综合"
+            inputs: ["verified_sources"]
+            outputs: ["synthesis"]
+          - id: report_compiler_agent
+            role: "撰写文献综述"
+            inputs: ["verified_sources", "synthesis"]
+            outputs: ["lit_review_draft"]
+
+  deep-research:fact-check:
+    description: "事实核查"
+    phases:
+      - id: fact_check
+        name: "Fact Check"
+        agents:
+          - id: source_verification_agent
+            role: "全面来源验证与事实核查"
+            inputs: ["user_input"]
+            outputs: ["verification_report"]
+
+  deep-research:systematic-review:
+    description: "系统综述 + 元分析"
+    phases:
+      - id: scoping
+        name: "Scoping"
+        blocking: true
+        agents:
+          - id: research_question_agent
+            role: "PICO 框架制定研究问题"
+            inputs: ["user_input"]
+            outputs: ["pico_question"]
+          - id: research_architect_agent
+            role: "PRISMA 协议设计"
+            inputs: ["pico_question"]
+            outputs: ["prisma_protocol"]
+      - id: investigation
+        name: "Investigation"
+        agents:
+          - id: bibliography_agent
+            role: "PRISMA 系统检索"
+            inputs: ["prisma_protocol"]
+            outputs: ["prisma_results"]
+          - id: source_verification_agent
+            role: "纳入排除 + 质量评价"
+            inputs: ["prisma_results"]
+            outputs: ["screened_studies"]
+      - id: analysis
+        name: "Analysis"
+        agents:
+          - id: risk_of_bias_agent
+            role: "偏倚风险评估 (RoB 2.0 / ROBINS-I)"
+            inputs: ["screened_studies"]
+            outputs: ["rob_assessment"]
+          - id: meta_analysis_agent
+            role: "元分析 (如适用)"
+            inputs: ["screened_studies"]
+            outputs: ["meta_analysis_results"]
+          - id: synthesis_agent
+            role: "证据综合 + GRADE 评级"
+            inputs: ["screened_studies", "rob_assessment", "meta_analysis_results"]
+            outputs: ["evidence_summary"]
+      - id: composition
+        name: "Composition"
+        agents:
+          - id: report_compiler_agent
+            role: "撰写系统综述报告"
+            inputs: ["protocol", "screened_studies", "evidence_summary"]
+            outputs: ["systematic_review_draft"]
+      - id: review
+        name: "Review"
+        agents:
+          - id: editor_in_chief_agent
+            role: "编辑审查"
+            inputs: ["systematic_review_draft"]
+            outputs: ["editorial_review"]
+          - id: devils_advocate_agent
+            role: "魔鬼代言人挑战"
+            inputs: ["systematic_review_draft"]
+            outputs: ["final_challenge"]
+
+  # ═══════════════════════════════════════════
+  # Academic Paper Writer
+  # ═══════════════════════════════════════════
+  academic-paper:full:
+    description: "完整论文写作 (10 agents, 8 phases)"
+    phases:
+      - id: config
+        name: "Configuration"
+        blocking: true
+        agents:
+          - id: intake_agent
+            role: "收集论文需求：类型、引用格式、篇幅、目标期刊"
+            inputs: ["user_input"]
+            outputs: ["paper_config"]
+      - id: research
+        name: "Research"
+        agents:
+          - id: literature_strategist_agent
+            role: "制定文献检索策略 + 执行检索"
+            inputs: ["paper_config"]
+            outputs: ["literature_corpus"]
+      - id: architecture
+        name: "Architecture"
+        blocking: true
+        agents:
+          - id: structure_architect_agent
+            role: "设计论文结构大纲"
+            inputs: ["paper_config", "literature_corpus"]
+            outputs: ["paper_outline"]
+      - id: argumentation
+        name: "Argumentation"
+        agents:
+          - id: argument_builder_agent
+            role: "逐节构建论点 + 证据链"
+            inputs: ["paper_outline", "literature_corpus"]
+            outputs: ["argument_map"]
+      - id: drafting
+        name: "Drafting"
+        agents:
+          - id: draft_writer_agent
+            role: "根据参数生成完整初稿"
+            inputs: ["paper_outline", "argument_map", "literature_corpus"]
+            outputs: ["full_draft"]
+      - id: citations_abstract
+        name: "Citations & Abstract"
+        agents:
+          - id: citation_compliance_agent
+            role: "引文格式规范化 + 完整性检查"
+            inputs: ["full_draft"]
+            outputs: ["citation_checked_draft"]
+            parallel: true
+          - id: abstract_bilingual_agent
+            role: "生成中英双语摘要"
+            inputs: ["full_draft"]
+            outputs: ["bilingual_abstract"]
+            parallel: true
+      - id: peer_review
+        name: "Peer Review"
+        agents:
+          - id: peer_reviewer_agent
+            role: "模拟同行评审"
+            inputs: ["citation_checked_draft"]
+            outputs: ["review_feedback"]
+      - id: format
+        name: "Format & Finalize"
+        agents:
+          - id: formatter_agent
+            role: "格式化输出 (LaTeX / DOCX / PDF)"
+            inputs: ["citation_checked_draft", "review_feedback"]
+            outputs: ["final_output"]
+          - id: visualization_agent
+            role: "图表生成"
+            inputs: ["citation_checked_draft"]
+            outputs: ["figures_tables"]
+
+  academic-paper:plan:
+    description: "论文规划（仅 Scoping）"
+    phases:
+      - id: plan
+        name: "Planning"
+        blocking: true
+        agents:
+          - id: intake_agent
+            role: "收集并澄清论文需求"
+            inputs: ["user_input"]
+            outputs: ["paper_brief"]
+          - id: socratic_mentor_agent
+            role: "通过苏格拉底式提问帮助用户完善规划"
+            inputs: ["paper_brief"]
+            outputs: ["refined_plan"]
+
+  academic-paper:outline-only:
+    description: "仅大纲"
+    phases:
+      - id: outline
+        name: "Outline"
+        agents:
+          - id: intake_agent
+            role: "简要了解需求"
+            inputs: ["user_input"]
+            outputs: ["paper_config"]
+          - id: structure_architect_agent
+            role: "生成论文大纲"
+            inputs: ["paper_config"]
+            outputs: ["paper_outline"]
+
+  academic-paper:revision:
+    description: "论文修改"
+    phases:
+      - id: revise
+        name: "Revise"
+        agents:
+          - id: draft_writer_agent
+            role: "根据审稿意见修改论文"
+            inputs: ["current_draft", "reviewer_comments"]
+            outputs: ["revised_draft"]
+          - id: revision_coach_agent
+            role: "解析审稿意见 + 修改路线图"
+            inputs: ["reviewer_comments"]
+            outputs: ["revision_roadmap"]
+
+  academic-paper:revision-coach:
+    description: "修改教练"
+    phases:
+      - id: coach
+        name: "Revision Coach"
+        agents:
+          - id: revision_coach_agent
+            role: "解析审稿意见，生成修改路线图"
+            inputs: ["user_input"]
+            outputs: ["revision_roadmap"]
+
+  academic-paper:abstract-only:
+    description: "仅摘要"
+    phases:
+      - id: abstract
+        name: "Abstract"
+        agents:
+          - id: abstract_bilingual_agent
+            role: "生成中英双语摘要"
+            inputs: ["user_input"]
+            outputs: ["bilingual_abstract"]
+
+  academic-paper:lit-review:
+    description: "文献综述论文"
+    phases:
+      - id: lit_review
+        name: "Literature Review"
+        agents:
+          - id: intake_agent
+            role: "确定综述范围"
+            inputs: ["user_input"]
+            outputs: ["review_scope"]
+          - id: literature_strategist_agent
+            role: "系统文献检索"
+            inputs: ["review_scope"]
+            outputs: ["literature_corpus"]
+          - id: synthesis_agent
+            role: "跨源综合"
+            inputs: ["literature_corpus"]
+            outputs: ["synthesis"]
+          - id: report_compiler_agent
+            role: "撰写综述"
+            inputs: ["literature_corpus", "synthesis"]
+            outputs: ["lit_review_draft"]
+
+  academic-paper:format-convert:
+    description: "格式转换"
+    phases:
+      - id: convert
+        name: "Format Convert"
+        agents:
+          - id: formatter_agent
+            role: "转换格式 (MD → LaTeX / DOCX / PDF)"
+            inputs: ["user_input"]
+            outputs: ["formatted_output"]
+
+  academic-paper:citation-check:
+    description: "引用检查"
+    phases:
+      - id: check
+        name: "Citation Check"
+        agents:
+          - id: citation_compliance_agent
+            role: "引文格式验证 + 完整性检查"
+            inputs: ["user_input"]
+            outputs: ["citation_report"]
+
+  academic-paper:disclosure:
+    description: "AI 使用声明"
+    phases:
+      - id: disclosure
+        name: "Disclosure"
+        agents:
+          - id: formatter_agent
+            role: "生成 AI 使用声明"
+            inputs: ["user_input"]
+            outputs: ["disclosure_statement"]
+
+  # ═══════════════════════════════════════════
+  # Academic Paper Reviewer
+  # ═══════════════════════════════════════════
+  academic-paper-reviewer:full:
+    description: "完整同行评审 (7 agents)"
+    phases:
+      - id: field_analysis
+        name: "Field Analysis"
+        agents:
+          - id: field_analyst_agent
+            role: "识别论文领域 + 配置审稿人"
+            inputs: ["user_input"]
+            outputs: ["field_config"]
+      - id: parallel_review
+        name: "Parallel Review"
+        agents:
+          - id: eic_agent
+            role: "主编审查 — 总体评估 + 创新性 + 重要性"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["eic_review"]
+            parallel: true
+          - id: methodology_reviewer_agent
+            role: "方法论专家审查"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["methodology_review"]
+            parallel: true
+          - id: domain_reviewer_agent
+            role: "领域专家审查"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["domain_review"]
+            parallel: true
+          - id: perspective_reviewer_agent
+            role: "跨视角审查"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["perspective_review"]
+            parallel: true
+          - id: devils_advocate_reviewer_agent
+            role: "魔鬼代言人 — 最严格挑战"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["devils_advocate_review"]
+            parallel: true
+      - id: editorial_synthesis
+        name: "Editorial Synthesis"
+        agents:
+          - id: editorial_synthesizer_agent
+            role: "综合所有审稿意见 → 编辑决策"
+            inputs: ["eic_review", "methodology_review", "domain_review",
+                     "perspective_review", "devils_advocate_review"]
+            outputs: ["editorial_decision"]
+
+  academic-paper-reviewer:re-review:
+    description: "再审"
+    phases:
+      - id: re_review
+        name: "Re-Review"
+        agents:
+          - id: field_analyst_agent
+            role: "更新论文领域分析"
+            inputs: ["user_input"]
+            outputs: ["field_config"]
+          - id: eic_agent
+            role: "聚焦修改部分的再审"
+            inputs: ["revised_paper", "field_config"]
+            outputs: ["re_review_report"]
+          - id: editorial_synthesizer_agent
+            role: "再审决策"
+            inputs: ["re_review_report"]
+            outputs: ["final_decision"]
+
+  academic-paper-reviewer:quick:
+    description: "快速评估"
+    phases:
+      - id: quick_review
+        name: "Quick Review"
+        agents:
+          - id: field_analyst_agent
+            role: "快速领域分析"
+            inputs: ["user_input"]
+            outputs: ["quick_config"]
+          - id: eic_agent
+            role: "快速总体评估"
+            inputs: ["paper_content", "quick_config"]
+            outputs: ["quick_assessment"]
+
+  academic-paper-reviewer:methodology-focus:
+    description: "方法论焦点审查"
+    phases:
+      - id: methodology_review
+        name: "Methodology Review"
+        agents:
+          - id: field_analyst_agent
+            role: "识别方法类型"
+            inputs: ["user_input"]
+            outputs: ["method_type"]
+          - id: eic_agent
+            role: "主编方法评估"
+            inputs: ["paper_content", "method_type"]
+            outputs: ["eic_method_assessment"]
+          - id: methodology_reviewer_agent
+            role: "深度方法论审查"
+            inputs: ["paper_content", "method_type"]
+            outputs: ["methodology_review"]
+
+  academic-paper-reviewer:calibration:
+    description: "审稿校准（5 轮重复）"
+    phases:
+      - id: calibrate
+        name: "Calibration"
+        agents:
+          - id: field_analyst_agent
+            role: "领域分析"
+            inputs: ["user_input"]
+            outputs: ["field_config"]
+          - id: eic_agent
+            role: "主编审查"
+            inputs: ["paper_content", "field_config"]
+            outputs: ["eic_review"]
+            parallel: true
+          - id: methodology_reviewer_agent
+            role: "方法论审查"
+            inputs: ["paper_content"]
+            outputs: ["method_review"]
+            parallel: true
+          - id: domain_reviewer_agent
+            role: "领域审查"
+            inputs: ["paper_content"]
+            outputs: ["domain_review"]
+            parallel: true
+          - id: perspective_reviewer_agent
+            role: "跨视角审查"
+            inputs: ["paper_content"]
+            outputs: ["perspective_review"]
+            parallel: true
+          - id: devils_advocate_reviewer_agent
+            role: "魔鬼代言人"
+            inputs: ["paper_content"]
+            outputs: ["da_review"]
+            parallel: true
+          - id: editorial_synthesizer_agent
+            role: "校准综合"
+            inputs: ["all_reviews"]
+            outputs: ["calibration_report"]
+
+  # ═══════════════════════════════════════════
+  # Academic Pipeline（完整流水线）
+  # ═══════════════════════════════════════════
+  academic-pipeline:full:
+    description: "10 阶段端到端学术流水线"
+    phases: []   # pipeline 将引用上述各 workflow 的 phase

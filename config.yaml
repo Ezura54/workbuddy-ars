@@ -1,0 +1,49 @@
+# workbuddy-ars v3.0 — Global Configuration
+# Last changed: 2026-06-22
+
+# ─── Framework ───
+version: "3.0.0"
+schema_version: 2
+log_level: INFO
+
+# ─── Paths ───
+paths:
+  passport_dir: ./passports
+  output_dir: ./outputs
+  temp_dir: /tmp/workbuddy-ars
+  templates_dir: ./templates
+  skills_dir: ./skills
+
+# ─── Router ───
+router:
+  rules_file: router/route_rules.yaml
+  default_workflow: deep-research
+  default_mode: socratic
+
+# ─── Runtime ───
+runtime:
+  max_retries: 2
+  user_confirmation_timeout_seconds: 300
+  auto_continue_on_warn: true
+
+# ─── Hooks ───
+hooks:
+  manifest_file: hooks/hook_manifest.yaml
+  default_sample_rate: 0.30
+
+# ─── Agent ───
+agents:
+  teams_file: agents/teams.yaml
+  max_parallel: 5
+  default_max_rounds: 5
+
+# ─── Passport ───
+passport:
+  schema_version: 2
+  hash_algorithm: sha256
+
+# ─── Output ───
+output:
+  format: markdown        # markdown | latex | docx | pdf
+  template_engine: jinja2
+  citation_style: APA     # APA | Chicago | MLA | IEEE | Vancouver

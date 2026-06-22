@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "pipeline": "academic-paper-reviewer:full",
+  "created_at": "2026-06-22T22:16:32.074627+08:00",
+  "updated_at": "2026-06-22T22:16:32.079886+08:00",
+  "phases": {
+    "field_analysis": {
+      "phase_id": "field_analysis",
+      "completed_at": "2026-06-22T22:16:32.076488+08:00",
+      "gate_verdict": "PASS",
+      "hooks": {
+        "token_budget": "PASS"
+      },
+      "critical_failures": [],
+      "token_used": 0,
+      "hash": "9ddfb7cfb7626535"
+    },
+    "parallel_review": {
+      "phase_id": "parallel_review",
+      "completed_at": "2026-06-22T22:16:32.077880+08:00",
+      "gate_verdict": "PASS",
+      "hooks": {
+        "token_budget": "PASS"
+      },
+      "critical_failures": [],
+      "token_used": 0,
+      "hash": "0f58edb357bd87d0"
+    },
+    "editorial_synthesis": {
+      "phase_id": "editorial_synthesis",
+      "completed_at": "2026-06-22T22:16:32.079468+08:00",
+      "gate_verdict": "PASS",
+      "hooks": {
+        "token_budget": "PASS"
+      },
+      "critical_failures": [],
+      "token_used": 0,
+      "hash": "33822093b234a013"
+    }
+  },
+  "hash_chain": [
+    {
+      "phase": "field_analysis",
+      "hash": "9ddfb7cfb7626535",
+      "prev": "genesis"
+    },
+    {
+      "phase": "parallel_review",
+      "hash": "0f58edb357bd87d0",
+      "prev": "9ddfb7cfb7626535"
+    },
+    {
+      "phase": "editorial_synthesis",
+      "hash": "33822093b234a013",
+      "prev": "0f58edb357bd87d0"
+    }
+  ],
+  "token_budget": {
+    "input": 0,
+    "output": 0
+  },
+  "token_actual": 0
+}

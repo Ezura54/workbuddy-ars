@@ -1,0 +1,91 @@
+# Hook Manifest — v3.0 统一 Hook 注册清单
+#
+# 替代 v2.0 的 50+ check_*.py 脚本。
+# 每个 hook 定义: id, module, class, trigger_phases, severity, config.
+# Runtime 在 phase 结束后按此清单依次执行匹配的 hooks。
+#
+# Last changed: 2026-06-22
+
+hooks:
+
+  # ─── H1: 7-Mode AI Failure Detection ───
+  - id: integrity_gate_m1_m7
+    module: hooks.integrity_gate
+    class: IntegrityGate
+    trigger_phases: ["investigation", "composition", "review", "revision"]
+    severity: CRITICAL
+    trigger: post_phase
+    description: >
+      7 项 AI 失败模式检测:
+      M1 数值不一致, M2 幻觉引用, M3 幻觉实验结果,
+      M4 捷径依赖, M5 异常重构为洞察, M6 方法论伪造, M7 早期框架锁定
+    config:
+      sample_rate: 0.30
+      min_sample: 10
+
+  # ─── H2: Citation Verification ───
+  - id: citation_verify
+    module: hooks.citation_verify
+    class: CitationVerify
+    trigger_phases: ["scoping", "composition", "review"]
+    severity: CRITICAL
+    trigger: post_phase
+    description: >
+      引用抽样验证: 提取草稿中的引用，通过 OpenAlex/CrossRef/Semantic Scholar
+      三 API 交叉验证。检测幻觉引用和来源污染。
+    config:
+      sample_rate: 0.30
+      contamination_detection: true
+
+  # ─── H3: Temporal Integrity Audit ───
+  - id: temporal_audit
+    module: hooks.temporal_audit
+    class: TemporalAudit
+    trigger_phases: ["composition", "review"]
+    severity: MAJOR
+    trigger: post_phase
+    description: >
+      时间一致性审计: 检查引用的发表日期、数据来源时间是否前后一致，
+      检测"未来引用"和"时间错位"。
+    config:
+      future_citation_threshold_days: 30
+
+  # ─── H4: Claim-Audit ───
+  - id: claim_check
+    module: hooks.claim_check
+    class: ClaimCheck
+    trigger_phases: ["composition", "review", "revision"]
+    severity: MAJOR
+    trigger: post_phase
+    description: >
+      断言验证: 识别文本中的定量声明，检查是否有引用支撑。
+      检测"未被引用的断言"(uncited assertions)。
+    config:
+      min_claim_length: 10
+
+  # ─── H5: Reproducibility Lock ───
+  - id: repro_lock
+    module: hooks.repro_lock
+    class: ReproLock
+    trigger_phases: ["finalize"]
+    severity: MAJOR
+    trigger: post_phase
+    description: >
+      可复现性锁定: 检查数据文件、脚本路径、软件版本是否被记录。
+      确保最终输出可以独立复现。
+    config:
+      required_fields: ["data_source", "script_path", "software_version"]
+
+  # ─── H6: Token Budget Monitor ───
+  - id: token_budget
+    module: hooks.token_budget
+    class: TokenBudget
+    trigger_phases: ["*"]
+    severity: MAJOR
+    trigger: post_phase
+    description: >
+      Token 预算监控: 对比实际 token 消耗与 plan 预算。
+      超额 >20% 告警，超额 >50% 建议停止或优化。
+    config:
+      warn_threshold: 0.20
+      fail_threshold: 0.50
