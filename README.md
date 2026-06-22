@@ -2,28 +2,29 @@
 
 > **Academic Research Suite** — From Prompt Engineering to Harness Engineering
 
-workbuddy-ars 是一套学术研究 Agent 框架，将 v2.0 的 Prompt Engineering 架构升级为 v3.0 的 Harness Engineering 架构。
-
-## 核心理念
-
-**AI 是马，Harness 是挽具。** 我们不再信任 AI 的输出，每一步都需要确定性代码来验证。
+workbuddy-ars 将 v2.0 的 Expert（提示词驱动的角色扮演）升级为 v3.0 的 **Skill + 确定性代码引擎**。
 
 ```
-用户输入 → Router (意图分类) → Runtime (编排引擎) → Agent (执行)
-                                  │
-                                  ├── Hook Chain (质检)
-                                  ├── Gate Judge (判定)
-                                  └── Passport (审计)
+   ___       ___       ___     
+  |L1 | --> |L2 | --> |L3 | --> [Passport]
+  Router    Runtime    Hooks      (hash chain)
+   ↓         ↓          ↓
+  regex    Phase Loop  6 hooks
+  rules    spawn→gate  auto-run
 ```
 
-## 架构 (4 层)
+**AI 是马，Harness 是挽具。** 我们不再信任 AI 的输出——每一步都用确定性代码验证。
 
-| 层 | 组件 | 职责 | 关键文件 |
-|----|------|------|----------|
-| L1 路由 | Router | 意图分类 → workflow + mode | `router/classifier.py`, `router/route_rules.yaml` |
-| L2 编排 | Runtime | Phase Loop: spawn → collect → hook → gate → next | `core/runtime.py` |
-| L3 验证 | Hooks | 6 个标准质检 Hook | `hooks/*.py`, `hooks/hook_manifest.yaml` |
-| L4 审计 | Passport | 每步状态追踪 + hash 链 | `core/passport.py` |
+[🖼 Landing Page](https://ezura54.github.io/workbuddy-ars/) | [📦 PyPI]() | [🧪 Tests: 144/144](#测试)
+
+## 4 层架构
+
+| 层 | 组件 | 职责 | 文件 |
+|----|------|------|------|
+| L1 | **Router** | 意图分类 → workflow + mode | `router/`, 40+ 规则 |
+| L2 | **Runtime** ★ | Phase Loop 编排（v3.0 新增） | `core/runtime.py` |
+| L3 | **Hooks** | 6 个标准质检，自动判定 PASS/WARN/FAIL | `hooks/`, manifest.yaml |
+| L4 | **Passport** | Hash 链审计，每步签章 | `core/passport.py`
 
 ## 快速开始
 
